@@ -1,5 +1,6 @@
 using DG.Tweening;
 using TMPro;
+using TypemUp.TypingMode.Feedback;
 using UnityEngine;
 
 namespace TypemUp.TypingMode.UI

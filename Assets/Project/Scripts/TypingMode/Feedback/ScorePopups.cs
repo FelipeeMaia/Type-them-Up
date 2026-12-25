@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.Pool;
 
-namespace TypemUp.TypingMode
+namespace TypemUp.TypingMode.Feedback
 {
     public class ScorePopups : MonoBehaviour
     {

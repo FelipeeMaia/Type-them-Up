@@ -124,7 +124,7 @@ namespace TypemUp.TypingMode
                 return;
             }
 
-            float length = Mathf.InverseLerp(3f, 11f, word.Length);
+            float length = WordBank.GetLengthRatio(word.Length);
             float speed = Mathf.Lerp(_speed.x, _speed.y, difficulty) * Mathf.Lerp(_speedByLength.x, _speedByLength.y, length);
             float scale = Mathf.Lerp(_scaleByLength.x, _scaleByLength.y, length);
 

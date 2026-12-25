@@ -6,7 +6,16 @@ namespace TypemUp.TypingMode
     [CreateAssetMenu(fileName = "WordBank", menuName = "TypemUp/Word Bank")]
     public class WordBank : ScriptableObject
     {
+        public const int ShortestLength = 3;
+        public const int LongestLength = 11;
+
         [SerializeField] string[] _words;
+
+        // 0 for the shortest words, 1 for the longest. Ship size, speed and explosion all follow it.
+        public static float GetLengthRatio(int length)
+        {
+            return Mathf.InverseLerp(ShortestLength, LongestLength, length);
+        }
 
         // Skips words that start with a blocked letter, so one key never matches two ships.
         // Skips used words too, so a word only comes back after the others had their turn.

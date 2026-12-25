@@ -1,3 +1,4 @@
+using TypemUp.TypingMode.Feedback;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;

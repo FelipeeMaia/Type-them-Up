@@ -2,7 +2,7 @@ using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace TypemUp.TypingMode
+namespace TypemUp.TypingMode.Feedback
 {
     // Listens to the game and answers with shake, hit stop, particles, flashes and sound.
     public class GameFeedback : MonoBehaviour
@@ -136,7 +136,7 @@ namespace TypemUp.TypingMode
 
         private void HandleEnemyDestroyed(EnemyShip ship)
         {
-            float size = Mathf.InverseLerp(3f, 11f, ship.Target.OriginalWordLength);
+            float size = WordBank.GetLengthRatio(ship.Target.OriginalWordLength);
             _audio.Play(Sfx.Explosion, Mathf.Lerp(1.15f, 0.75f, size));
             _shake.Add(Mathf.Lerp(_defeatShake.x, _defeatShake.y, size));
             _time.Freeze(Mathf.Lerp(_defeatFreeze.x, _defeatFreeze.y, size));

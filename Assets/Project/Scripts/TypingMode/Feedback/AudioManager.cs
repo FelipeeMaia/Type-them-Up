@@ -3,7 +3,7 @@ using DG.Tweening;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
-namespace TypemUp.TypingMode
+namespace TypemUp.TypingMode.Feedback
 {
     public enum Sfx { Shot, Hit, Explosion, Error, Lock, Damage, Combo, Wave, GameOver, Record, Start, Click, Hover }
 
