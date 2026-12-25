@@ -37,8 +37,7 @@ namespace TypemUp.UI
 
         private Vector2 _lastCanvasSize;
         private Rect _lastSafeArea;
-        private float keyboardTop;
-        private float safeBottom;
+        private bool _isPlaying;
 
         private static bool IsMobile
         {
@@ -98,10 +97,9 @@ namespace TypemUp.UI
 
         private void ShowState(GameState state)
         {
+            _isPlaying = state == GameState.Playing || state == GameState.Paused;
+            _keyboard.SetVisible(_isPlaying);
             UpdateLayout();
-            bool isPlaying = state == GameState.Playing || state == GameState.Paused;
-            _keyboard.SetVisible(isPlaying);
-            _soundColumn.anchoredPosition = new Vector2(_soundColumn.anchoredPosition.x, isPlaying ? keyboardTop : safeBottom);
         }
 
         private void UpdateLayout()
@@ -112,16 +110,17 @@ namespace TypemUp.UI
             float height = _lastCanvasSize.y;
             float unitsPerPixel = height / Screen.height;
             float safeTop = (Screen.height - _lastSafeArea.yMax) * unitsPerPixel;
-            safeBottom = _lastSafeArea.yMin * unitsPerPixel;
+            float safeBottom = _lastSafeArea.yMin * unitsPerPixel;
 
             float keys = Mathf.Clamp(height - safeTop - safeBottom - _playfieldHeight, _keyboardHeight.x, _keyboardHeight.y);
-            keyboardTop = keys + safeBottom;
+            float keyboardTop = keys + safeBottom;
 
             var keyboard = (RectTransform)_keyboard.transform;
             keyboard.offsetMin = new Vector2(keyboard.offsetMin.x, 0f);
             keyboard.offsetMax = new Vector2(keyboard.offsetMax.x, keyboardTop);
             _keyboardContent.offsetMin = new Vector2(_keyboardContent.offsetMin.x, safeBottom);
             _hud.offsetMin = new Vector2(_hud.offsetMin.x, keyboardTop);
+            _soundColumn.anchoredPosition = new Vector2(_soundColumn.anchoredPosition.x, _isPlaying ? keyboardTop : safeBottom);
 
             foreach (var panel in _playfieldPanels)
                 panel.anchoredPosition = new Vector2(panel.anchoredPosition.x, (keyboardTop - safeTop) * 0.5f);
