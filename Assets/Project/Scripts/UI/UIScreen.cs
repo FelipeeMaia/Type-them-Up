@@ -1,7 +1,7 @@
 using DG.Tweening;
 using UnityEngine;
 
-namespace TypemUp.TypingMode.UI
+namespace TypemUp.UI
 {
     // Fades a group of UI in and out. Runs on unscaled time, so it also works while paused.
     [RequireComponent(typeof(CanvasGroup))]

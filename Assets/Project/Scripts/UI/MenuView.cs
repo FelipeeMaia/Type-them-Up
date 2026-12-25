@@ -2,7 +2,7 @@ using DG.Tweening;
 using TMPro;
 using UnityEngine;
 
-namespace TypemUp.TypingMode.UI
+namespace TypemUp.UI
 {
     public class MenuView : MonoBehaviour
     {

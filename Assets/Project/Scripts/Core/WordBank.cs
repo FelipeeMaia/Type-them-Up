@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace TypemUp.TypingMode
+namespace TypemUp
 {
     [CreateAssetMenu(fileName = "WordBank", menuName = "TypemUp/Word Bank")]
     public class WordBank : ScriptableObject

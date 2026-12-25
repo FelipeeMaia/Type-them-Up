@@ -3,7 +3,7 @@ using DG.Tweening;
 using UnityEngine;
 using UnityEngine.Pool;
 
-namespace TypemUp.TypingMode
+namespace TypemUp
 {
     // Turns every correct letter into a shot at the locked ship.
     public class PlayerShooter : MonoBehaviour

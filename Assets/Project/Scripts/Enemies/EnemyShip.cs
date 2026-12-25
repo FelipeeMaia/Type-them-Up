@@ -2,7 +2,7 @@ using System;
 using DG.Tweening;
 using UnityEngine;
 
-namespace TypemUp.TypingMode
+namespace TypemUp
 {
     [RequireComponent(typeof(EnemyTarget))]
     public class EnemyShip : MonoBehaviour

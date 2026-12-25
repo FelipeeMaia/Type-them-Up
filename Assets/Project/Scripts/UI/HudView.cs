@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace TypemUp.TypingMode.UI
+namespace TypemUp.UI
 {
     public class HudView : MonoBehaviour
     {

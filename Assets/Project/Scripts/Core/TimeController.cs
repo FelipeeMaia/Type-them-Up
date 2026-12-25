@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-namespace TypemUp.TypingMode
+namespace TypemUp
 {
     // Single owner of Time.timeScale, so a hit stop never cancels a pause.
     public class TimeController : MonoBehaviour

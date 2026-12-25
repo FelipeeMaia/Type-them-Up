@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.Pool;
 using Random = UnityEngine.Random;
 
-namespace TypemUp.TypingMode
+namespace TypemUp
 {
     public class EnemySpawner : MonoBehaviour
     {

@@ -3,7 +3,7 @@ using DG.Tweening;
 using TMPro;
 using UnityEngine;
 
-namespace TypemUp.TypingMode
+namespace TypemUp
 {
     // World-space word that follows the ship and always stays readable inside the playfield.
     public class EnemyLabel : MonoBehaviour

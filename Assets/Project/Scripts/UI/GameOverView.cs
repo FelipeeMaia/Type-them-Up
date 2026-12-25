@@ -1,9 +1,9 @@
 using DG.Tweening;
 using TMPro;
-using TypemUp.TypingMode.Feedback;
+using TypemUp.Feedback;
 using UnityEngine;
 
-namespace TypemUp.TypingMode.UI
+namespace TypemUp.UI
 {
     public class GameOverView : MonoBehaviour
     {

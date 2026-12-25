@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace TypemUp.TypingMode
+namespace TypemUp
 {
     public class EnemyTarget : MonoBehaviour
     {

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace TypemUp.TypingMode.Feedback
+namespace TypemUp.Feedback
 {
     // Trauma-based shake: small hits add up, and the movement always fades out smoothly.
     public class CameraShake : MonoBehaviour

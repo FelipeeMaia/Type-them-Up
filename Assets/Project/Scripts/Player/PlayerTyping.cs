@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace TypemUp.TypingMode
+namespace TypemUp
 {
     public readonly struct TypingResult
     {

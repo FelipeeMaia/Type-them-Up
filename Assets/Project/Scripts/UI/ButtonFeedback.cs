@@ -1,9 +1,9 @@
 using DG.Tweening;
-using TypemUp.TypingMode.Feedback;
+using TypemUp.Feedback;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-namespace TypemUp.TypingMode.UI
+namespace TypemUp.UI
 {
     public class ButtonFeedback : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler
     {

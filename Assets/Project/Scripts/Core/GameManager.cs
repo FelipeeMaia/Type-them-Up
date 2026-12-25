@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace TypemUp.TypingMode
+namespace TypemUp
 {
     public enum GameState { Menu, Playing, Paused, GameOver }
 

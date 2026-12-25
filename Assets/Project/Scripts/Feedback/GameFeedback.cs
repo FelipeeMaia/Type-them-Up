@@ -2,7 +2,7 @@ using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace TypemUp.TypingMode.Feedback
+namespace TypemUp.Feedback
 {
     // Listens to the game and answers with shake, hit stop, particles, flashes and sound.
     public class GameFeedback : MonoBehaviour

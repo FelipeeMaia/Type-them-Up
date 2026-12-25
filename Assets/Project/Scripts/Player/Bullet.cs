@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace TypemUp.TypingMode
+namespace TypemUp
 {
     public class Bullet : MonoBehaviour
     {

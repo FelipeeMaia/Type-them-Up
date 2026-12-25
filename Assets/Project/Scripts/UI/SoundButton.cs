@@ -1,9 +1,9 @@
-using TypemUp.TypingMode.Feedback;
+using TypemUp.Feedback;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-namespace TypemUp.TypingMode.UI
+namespace TypemUp.UI
 {
     // The shortcut is a digit because every letter belongs to the game.
     public class SoundButton : MonoBehaviour

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace TypemUp.TypingMode
+namespace TypemUp
 {
     // Keeps the whole playfield visible: extra width on wide screens, extra height on tall ones.
     [ExecuteAlways, RequireComponent(typeof(Camera))]
