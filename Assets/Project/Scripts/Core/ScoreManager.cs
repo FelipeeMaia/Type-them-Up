@@ -6,6 +6,7 @@ namespace TypemUp
     public class ScoreManager : MonoBehaviour
     {
         private const string BestScoreKey = "TypemUp.BestScore";
+        private const string MobileBestScoreKey = "TypemUp.BestScore.Mobile";
 
         [SerializeField] PlayerTyping _playerTyping;
         [SerializeField] PlayerHealth _playerHealth;
@@ -19,6 +20,7 @@ namespace TypemUp
         [SerializeField, Min(1)] int _lettersPerMultiplier = 20;
         [SerializeField, Min(1)] int _maxMultiplier = 5;
 
+        private string _bestScoreKey = BestScoreKey;
         private int _correctLetters;
         private int _mistakes;
         private float _playTime;
@@ -42,7 +44,14 @@ namespace TypemUp
 
         private void Awake()
         {
-            BestScore = PlayerPrefs.GetInt(BestScoreKey, 0);
+            BestScore = PlayerPrefs.GetInt(_bestScoreKey, 0);
+        }
+
+        // The phone version runs at another pace, so its record is kept apart.
+        public void UseMobileRecord()
+        {
+            _bestScoreKey = MobileBestScoreKey;
+            BestScore = PlayerPrefs.GetInt(_bestScoreKey, 0);
         }
 
         private void OnEnable()
@@ -81,7 +90,7 @@ namespace TypemUp
                 return false;
 
             BestScore = Score;
-            PlayerPrefs.SetInt(BestScoreKey, BestScore);
+            PlayerPrefs.SetInt(_bestScoreKey, BestScore);
             PlayerPrefs.Save();
             return true;
         }

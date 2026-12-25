@@ -46,6 +46,21 @@ namespace TypemUp
             _activeTarget = null;
         }
 
+        // True when the letter would hit something right now.
+        public bool ExpectsLetter(char character)
+        {
+            if (ActiveTarget != null)
+                return ActiveTarget.MatchesNextLetter(character);
+
+            foreach (var target in _targets)
+            {
+                if (target != null && target.MatchesNextLetter(character))
+                    return true;
+            }
+
+            return false;
+        }
+
         private void OnEnable()
         {
             _keyboard = Keyboard.current;

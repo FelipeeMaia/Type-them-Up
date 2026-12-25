@@ -39,12 +39,17 @@ namespace TypemUp
 
         private readonly List<EnemyShip> _ships = new List<EnemyShip>();
         private readonly HashSet<char> _initials = new HashSet<char>();
+        private readonly HashSet<char> _nearInitials = new HashSet<char>();
         private readonly HashSet<string> _usedWords = new HashSet<string>();
         private ObjectPool<EnemyShip> _pool;
         private Coroutine _waveRoutine;
         private float _lastX;
 
         public int Wave { get; private set; }
+        // Scales ship speed and spawn rate together, so the screen stays equally full.
+        public float Pace { get; set; } = 1f;
+        public float SpawnOffset { get; set; }
+        public bool AvoidNeighborInitials { get; set; }
 
         public event Action<int> OnWaveStarted;
         public event Action<EnemyShip> OnSpawn;
@@ -88,7 +93,7 @@ namespace TypemUp
 
                 float difficulty = Mathf.Clamp01((Wave - 1f) / (_hardestWave - 1f));
                 int size = Mathf.Min(_firstWaveSize + _extraPerWave * (Wave - 1), _maxWaveSize);
-                float interval = Mathf.Lerp(_spawnInterval.x, _spawnInterval.y, difficulty);
+                float interval = Mathf.Lerp(_spawnInterval.x, _spawnInterval.y, difficulty) / Pace;
 
                 for (int i = 0; i < size; i++)
                 {
@@ -125,18 +130,21 @@ namespace TypemUp
             }
 
             float length = WordBank.GetLengthRatio(word.Length);
-            float speed = Mathf.Lerp(_speed.x, _speed.y, difficulty) * Mathf.Lerp(_speedByLength.x, _speedByLength.y, length);
+            float speed = Mathf.Lerp(_speed.x, _speed.y, difficulty) * Mathf.Lerp(_speedByLength.x, _speedByLength.y, length) * Pace;
             float scale = Mathf.Lerp(_scaleByLength.x, _scaleByLength.y, length);
 
             var ship = _pool.Get();
             _ships.Add(ship);
-            ship.Launch(word, _player, new Vector2(PickX(), _ySpawn), speed, scale);
+            ship.Launch(word, _player, new Vector2(PickX(), _ySpawn + SpawnOffset), speed, scale);
             OnSpawn?.Invoke(ship);
         }
 
         // Used words are kept between games, so a retry also brings new ones.
         private bool TryPickWord(int min, int max, out string word)
         {
+            if (AvoidNeighborInitials && TryPickSpacedWord(min, max, out word))
+                return true;
+
             if (!_wordBank.TryGetRandomWord(min, max, _initials, _usedWords, out word))
             {
                 _usedWords.Clear();
@@ -144,6 +152,30 @@ namespace TypemUp
                     !_wordBank.TryGetRandomWord(min, max, null, null, out word))
                     return false;
             }
+
+            _usedWords.Add(word);
+            return true;
+        }
+
+        // On a touch keyboard, two ships starting with keys side by side are easy to mix up.
+        private bool TryPickSpacedWord(int min, int max, out string word)
+        {
+            _nearInitials.Clear();
+            _nearInitials.UnionWith(_initials);
+            foreach (var row in KeyboardLayout.Rows)
+            {
+                foreach (char letter in row)
+                {
+                    foreach (char initial in _initials)
+                    {
+                        if (KeyboardLayout.AreNeighbors(letter, initial))
+                            _nearInitials.Add(letter);
+                    }
+                }
+            }
+
+            if (!_wordBank.TryGetRandomWord(min, max, _nearInitials, _usedWords, out word))
+                return false;
 
             _usedWords.Add(word);
             return true;
