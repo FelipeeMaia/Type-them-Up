@@ -16,7 +16,7 @@ Typing is how you choose a target and attack it. When several ships are on scree
 
 ## Run locally
 
-Use **Unity 6000.0.24f1**, the version recorded in [ProjectVersion.txt](ProjectSettings/ProjectVersion.txt).
+Use **Unity 6000.7.1f1**, the version recorded in [ProjectVersion.txt](ProjectSettings/ProjectVersion.txt).
 
 ```sh
 git clone https://github.com/FelipeeMaia/Type-them-Up.git

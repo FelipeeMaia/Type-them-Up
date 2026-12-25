@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace TypemUp.TypingMode
 {
@@ -22,6 +23,7 @@ namespace TypemUp.TypingMode
     {
         private readonly List<EnemyTarget> _targets = new List<EnemyTarget>();
         private EnemyTarget _activeTarget;
+        private Keyboard _keyboard;
 
         public event Action<char> OnType;
         public event Action<TypingResult> OnTypingResolved;
@@ -35,13 +37,22 @@ namespace TypemUp.TypingMode
                 _targets.Add(target);
         }
 
-        private void Update()
+        private void OnEnable()
         {
-            foreach (char character in Input.inputString)
-            {
-                if (char.IsLetter(character))
-                    TypeLetter(character);
-            }
+            _keyboard = Keyboard.current;
+            if (_keyboard != null)
+                _keyboard.onTextInput += HandleTextInput;
+        }
+
+        private void OnDisable()
+        {
+            if (_keyboard != null)
+                _keyboard.onTextInput -= HandleTextInput;
+        }
+
+        private void HandleTextInput(char character)
+        {
+            TypeLetter(character);
         }
 
         public bool TypeLetter(char character)

@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace TypemUp.Player
 {
@@ -7,36 +8,25 @@ namespace TypemUp.Player
     {
         public Action<Char> OnType;
 
-        void Update()
+        private Keyboard _keyboard;
+
+        private void OnEnable()
         {
-            // Check if any key was pressed
-            if (Input.anyKeyDown)
-            {
-                // Get the input string
-                if(CheckForLetter(out char character))
-                {
-                    OnType?.Invoke(character);
-                }
-            }
+            _keyboard = Keyboard.current;
+            if (_keyboard != null)
+                _keyboard.onTextInput += CheckForLetter;
         }
 
-        private bool CheckForLetter(out char Char)
+        private void OnDisable()
         {
-            string input = Input.inputString;
+            if (_keyboard != null)
+                _keyboard.onTextInput -= CheckForLetter;
+        }
 
-            // Check if the input is a letter
-            if (!string.IsNullOrEmpty(input))
-            {
-                char character = input.ToUpper()[0];
-                if (char.IsLetter(character))
-                {
-                    Char = character;
-                    return true;
-                }
-            }
-
-            Char = ' ';
-            return false;
+        private void CheckForLetter(char character)
+        {
+            if (char.IsLetter(character))
+                OnType?.Invoke(char.ToUpperInvariant(character));
         }
     }
 }

@@ -10,6 +10,11 @@ namespace TypemUp.TypingMode
         private void OnEnable()
         {
             _enemySpawner.OnSpawn += RegisterTarget;
+        }
+
+        // Start runs after every OnEnable, so the spawner is already active here.
+        private void Start()
+        {
             _enemySpawner.StartSpawning();
         }
 

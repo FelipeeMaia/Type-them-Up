@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using DG.Tweening;
 using System;
 
@@ -49,9 +50,12 @@ namespace TypemUp.Player
 
         private void Update()
         {
-            if (Input.GetKeyDown(KeyCode.LeftArrow))
+            var keyboard = Keyboard.current;
+            if (keyboard == null) return;
+
+            if (keyboard.leftArrowKey.wasPressedThisFrame)
                 TryChangeRows(-1);
-            else if (Input.GetKeyDown(KeyCode.RightArrow))
+            else if (keyboard.rightArrowKey.wasPressedThisFrame)
                 TryChangeRows(1);
         }
 
