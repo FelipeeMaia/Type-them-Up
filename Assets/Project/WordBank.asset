@@ -1,0 +1,97 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2e332ae56d64f6ca51e6d02ea6f831b, type: 3}
+  m_Name: WordBank
+  m_EditorClassIdentifier:
+  _words:
+  - ACE
+  - ARC
+  - AIR
+  - ASH
+  - AURA
+  - ATOM
+  - AXIS
+  - BOLT
+  - BLADE
+  - BLAST
+  - BEAM
+  - BURN
+  - CORE
+  - COMET
+  - CLOUD
+  - CRAFT
+  - CRASH
+  - DART
+  - DASH
+  - DAWN
+  - DUST
+  - DROID
+  - DRIFT
+  - ECHO
+  - EDGE
+  - EMBER
+  - FUEL
+  - FLARE
+  - FLASH
+  - FROST
+  - GATE
+  - GLOW
+  - GRAVITY
+  - HAZE
+  - HALO
+  - HEAT
+  - ION
+  - IRIS
+  - JADE
+  - JET
+  - JUMP
+  - KITE
+  - LENS
+  - LIFT
+  - LUNAR
+  - LASER
+  - MOON
+  - MIST
+  - NOVA
+  - NEON
+  - ORBIT
+  - OMEGA
+  - OWL
+  - PULSE
+  - PLASMA
+  - PROBE
+  - QUARK
+  - QUEST
+  - RAY
+  - RADAR
+  - ROCKET
+  - STORM
+  - STAR
+  - SHIELD
+  - SPARK
+  - SHIP
+  - SOLAR
+  - TIDE
+  - THRUST
+  - TRACE
+  - TURBO
+  - UNIT
+  - ULTRA
+  - VORTEX
+  - VOID
+  - WAVE
+  - WARP
+  - WING
+  - XRAY
+  - YAW
+  - ZENITH
+  - ZONE
