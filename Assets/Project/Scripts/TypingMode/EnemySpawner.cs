@@ -39,6 +39,7 @@ namespace TypemUp.TypingMode
 
         private readonly List<EnemyShip> _ships = new List<EnemyShip>();
         private readonly HashSet<char> _initials = new HashSet<char>();
+        private readonly HashSet<string> _usedWords = new HashSet<string>();
         private ObjectPool<EnemyShip> _pool;
         private Coroutine _waveRoutine;
         private float _lastX;
@@ -117,8 +118,7 @@ namespace TypemUp.TypingMode
                     _initials.Add(active.Target.RemainingLetters[0]);
             }
 
-            if (!_wordBank.TryGetRandomWord(min, max, _initials, out var word) &&
-                !_wordBank.TryGetRandomWord(min, max, null, out word))
+            if (!TryPickWord(min, max, out var word))
             {
                 Debug.LogError("No valid words in the configured length range.", this);
                 return;
@@ -132,6 +132,21 @@ namespace TypemUp.TypingMode
             _ships.Add(ship);
             ship.Launch(word, _player, new Vector2(PickX(), _ySpawn), speed, scale);
             OnSpawn?.Invoke(ship);
+        }
+
+        // Used words are kept between games, so a retry also brings new ones.
+        private bool TryPickWord(int min, int max, out string word)
+        {
+            if (!_wordBank.TryGetRandomWord(min, max, _initials, _usedWords, out word))
+            {
+                _usedWords.Clear();
+                if (!_wordBank.TryGetRandomWord(min, max, _initials, null, out word) &&
+                    !_wordBank.TryGetRandomWord(min, max, null, null, out word))
+                    return false;
+            }
+
+            _usedWords.Add(word);
+            return true;
         }
 
         // Keeps consecutive ships apart so their words do not overlap.
