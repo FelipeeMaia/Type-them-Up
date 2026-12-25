@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{{ PRODUCT_NAME }}}</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #180a2e; overflow: hidden; }
+    #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
+    #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; background: #180a2e; color: #e5d3ff; font: 16px/1.5 system-ui, sans-serif; transition: opacity .5s; }
+    #loading.done { opacity: 0; pointer-events: none; }
+    #name { color: #12e4ff; font-weight: 800; font-size: clamp(40px, 12vw, 88px); line-height: 1; }
+    #track { width: min(420px, 70vw); height: 8px; background: #35205a; }
+    #track { overflow: hidden; }
+    #bar { width: 0; height: 100%; background: #12e4ff; transition: width .15s; }
+    /* Without the total download size Unity reports no progress, so the bar just runs. */
+    #bar.waiting { width: 30%; transition: none; animation: run 1.1s ease-in-out infinite alternate; }
+    @keyframes run { from { transform: translateX(0); } to { transform: translateX(233%); } }
+    #message { min-height: 1.5em; text-align: center; padding: 0 24px; }
+  </style>
+</head>
+<body>
+  <canvas id="game" tabindex="0"></canvas>
+  <div id="loading">
+    <div id="name">TYPE'M'UP</div>
+    <div id="track"><div id="bar" class="waiting"></div></div>
+    <div id="message">Loading...</div>
+  </div>
+  <script src="Build/{{{ LOADER_FILENAME }}}"></script>
+  <script>
+    const canvas = document.getElementById("game");
+    const loading = document.getElementById("loading");
+    const message = document.getElementById("message");
+    canvas.addEventListener("pointerdown", () => canvas.focus());
+
+    createUnityInstance(canvas, {
+      dataUrl: "Build/{{{ DATA_FILENAME }}}",
+      frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+      codeUrl: "Build/{{{ CODE_FILENAME }}}",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+      productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+      productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+      showBanner: (text, type) => { if (type === "error") message.textContent = text; }
+    }, progress => {
+      const bar = document.getElementById("bar");
+      bar.classList.toggle("waiting", progress < 0.02);
+      bar.style.width = progress < 0.02 ? "" : Math.round(progress * 100) + "%";
+    }).then(instance => {
+      window.unityInstance = instance;
+      loading.classList.add("done");
+      canvas.focus();
+    }).catch(error => { message.textContent = "Could not load the game: " + error; });
+  </script>
+</body>
+</html>

@@ -2,101 +2,171 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Pool;
 using Random = UnityEngine.Random;
 
 namespace TypemUp.TypingMode
 {
     public class EnemySpawner : MonoBehaviour
     {
-        [Header("Prefabs")]
-        [SerializeField] EnemyTarget _enemyPrefab;
-        [SerializeField] EnemyUI _uiPrefab;
-
-        [Header("Configs")]
+        [Header("References")]
+        [SerializeField] EnemyShip _enemyPrefab;
         [SerializeField] WordBank _wordBank;
-        [SerializeField] float[] _rowsPositions;
-        [SerializeField] float _ySpawn = 3.87f;
-        [SerializeField, Min(0.01f)] float _spawnInterval = 1f;
-        [SerializeField, Min(1)] int _minLetters = 3;
-        [SerializeField, Min(1)] int _maxLetters = 6;
-
-        [Header("Containers")]
         [SerializeField] Transform _enemyContainer;
-        [SerializeField] Transform _uiContainer;
+        [SerializeField] Transform _player;
 
-        private readonly Dictionary<int, EnemyTarget> _occupiedRows = new Dictionary<int, EnemyTarget>();
-        private readonly List<int> _freeRows = new List<int>();
-        private Coroutine _spawnRoutine;
+        [Header("Waves")]
+        [SerializeField, Min(1)] int _firstWaveSize = 6;
+        [SerializeField, Min(0)] int _extraPerWave = 2;
+        [SerializeField, Min(1)] int _maxWaveSize = 24;
+        [SerializeField, Min(2)] int _hardestWave = 12;
+        [SerializeField, Min(0f)] float _introTime = 1.6f;
+        [SerializeField, Min(0f)] float _breakTime = 0.9f;
 
-        public event Action<EnemyTarget, int> OnSpawn;
+        [Header("Difficulty (first wave, hardest wave)")]
+        [SerializeField] Vector2 _spawnInterval = new Vector2(2.1f, 0.95f);
+        [SerializeField] Vector2 _speed = new Vector2(0.8f, 1.45f);
+        [SerializeField] Vector2Int _shortestWord = new Vector2Int(3, 4);
+        [SerializeField] Vector2Int _longestWord = new Vector2Int(4, 11);
 
-        public void StartSpawning()
+        [Header("Word length (3 letters, 11 letters)")]
+        [SerializeField] Vector2 _speedByLength = new Vector2(1.15f, 0.7f);
+        [SerializeField] Vector2 _scaleByLength = new Vector2(0.85f, 1.35f);
+
+        [Header("Spawn area")]
+        [SerializeField, Min(0f)] float _halfWidth = 3f;
+        [SerializeField] float _ySpawn = 5.6f;
+
+        private readonly List<EnemyShip> _ships = new List<EnemyShip>();
+        private readonly HashSet<char> _initials = new HashSet<char>();
+        private ObjectPool<EnemyShip> _pool;
+        private Coroutine _waveRoutine;
+        private float _lastX;
+
+        public int Wave { get; private set; }
+
+        public event Action<int> OnWaveStarted;
+        public event Action<EnemyShip> OnSpawn;
+        public event Action<EnemyShip> OnEnemyHit;
+        public event Action<EnemyShip> OnEnemyDestroyed;
+        public event Action<EnemyShip> OnEnemyReachedPlayer;
+
+        private void Awake()
         {
-            if (_spawnRoutine != null || !isActiveAndEnabled)
-                return;
+            _pool = new ObjectPool<EnemyShip>(CreateShip, ship => ship.gameObject.SetActive(true),
+                ship => ship.gameObject.SetActive(false), ship => Destroy(ship.gameObject), true, 16);
+        }
 
-            if (_enemyPrefab == null || _uiPrefab == null || _wordBank == null ||
-                _enemyContainer == null || _uiContainer == null ||
-                _rowsPositions == null || _rowsPositions.Length == 0)
+        public void StartWaves()
+        {
+            StopWaves();
+            for (int i = _ships.Count - 1; i >= 0; i--)
+                Release(_ships[i]);
+
+            Wave = 0;
+            _waveRoutine = StartCoroutine(WaveRoutine());
+        }
+
+        public void StopWaves()
+        {
+            if (_waveRoutine != null)
+                StopCoroutine(_waveRoutine);
+
+            _waveRoutine = null;
+            foreach (var ship in _ships)
+                ship.Leave();
+        }
+
+        private IEnumerator WaveRoutine()
+        {
+            while (true)
             {
-                Debug.LogError("EnemySpawner is missing required references or rows.", this);
-                return;
+                Wave++;
+                OnWaveStarted?.Invoke(Wave);
+                yield return new WaitForSeconds(_introTime);
+
+                float difficulty = Mathf.Clamp01((Wave - 1f) / (_hardestWave - 1f));
+                int size = Mathf.Min(_firstWaveSize + _extraPerWave * (Wave - 1), _maxWaveSize);
+                float interval = Mathf.Lerp(_spawnInterval.x, _spawnInterval.y, difficulty);
+
+                for (int i = 0; i < size; i++)
+                {
+                    Spawn(difficulty);
+
+                    // An empty screen brings the next ship earlier, so fast typists never wait.
+                    for (float time = 0f; time < interval && _ships.Count > 0; time += Time.deltaTime)
+                        yield return null;
+                }
+
+                while (_ships.Count > 0)
+                    yield return null;
+
+                yield return new WaitForSeconds(_breakTime);
+            }
+        }
+
+        private void Spawn(float difficulty)
+        {
+            int min = Mathf.RoundToInt(Mathf.Lerp(_shortestWord.x, _shortestWord.y, difficulty));
+            int max = Mathf.RoundToInt(Mathf.Lerp(_longestWord.x, _longestWord.y, difficulty));
+
+            _initials.Clear();
+            foreach (var active in _ships)
+            {
+                if (active.Target.IsAlive)
+                    _initials.Add(active.Target.RemainingLetters[0]);
             }
 
-            if (!_wordBank.TryGetRandomWord(_minLetters, _maxLetters, out _))
+            if (!_wordBank.TryGetRandomWord(min, max, _initials, out var word) &&
+                !_wordBank.TryGetRandomWord(min, max, null, out word))
             {
                 Debug.LogError("No valid words in the configured length range.", this);
                 return;
             }
 
-            _spawnRoutine = StartCoroutine(SpawnRoutine());
+            float length = Mathf.InverseLerp(3f, 11f, word.Length);
+            float speed = Mathf.Lerp(_speed.x, _speed.y, difficulty) * Mathf.Lerp(_speedByLength.x, _speedByLength.y, length);
+            float scale = Mathf.Lerp(_scaleByLength.x, _scaleByLength.y, length);
+
+            var ship = _pool.Get();
+            _ships.Add(ship);
+            ship.Launch(word, _player, new Vector2(PickX(), _ySpawn), speed, scale);
+            OnSpawn?.Invoke(ship);
         }
 
-        public void StopSpawning()
+        // Keeps consecutive ships apart so their words do not overlap.
+        private float PickX()
         {
-            if (_spawnRoutine == null)
-                return;
+            float x = Random.Range(-_halfWidth, _halfWidth);
+            if (Mathf.Abs(x - _lastX) < _halfWidth * 0.6f)
+                x = Mathf.Repeat(x + _halfWidth * 2f, _halfWidth * 2f) - _halfWidth;
 
-            StopCoroutine(_spawnRoutine);
-            _spawnRoutine = null;
+            _lastX = x;
+            return x;
         }
 
-        private IEnumerator SpawnRoutine()
+        private EnemyShip CreateShip()
         {
-            while (true)
+            var ship = Instantiate(_enemyPrefab, _enemyContainer);
+            ship.OnHit += enemy => OnEnemyHit?.Invoke(enemy);
+            ship.OnDestroyed += enemy =>
             {
-                Spawn();
-                yield return new WaitForSeconds(Mathf.Max(0.01f, _spawnInterval));
-            }
-        }
-
-        private void Spawn()
-        {
-            _freeRows.Clear();
-            for (int row = 0; row < _rowsPositions.Length; row++)
+                OnEnemyDestroyed?.Invoke(enemy);
+                Release(enemy);
+            };
+            ship.OnReachedPlayer += enemy =>
             {
-                if (!_occupiedRows.TryGetValue(row, out var target) || target == null || !target.IsAlive)
-                    _freeRows.Add(row);
-            }
-
-            if (_freeRows.Count == 0 || !_wordBank.TryGetRandomWord(_minLetters, _maxLetters, out var word))
-                return;
-
-            int freeRow = _freeRows[Random.Range(0, _freeRows.Count)];
-            var position = new Vector2(_rowsPositions[freeRow], _ySpawn);
-
-            var enemy = Instantiate(_enemyPrefab, position, Quaternion.identity, _enemyContainer);
-            enemy.SetUp(word);
-            var ui = Instantiate(_uiPrefab, _uiContainer);
-            ui.SetUp(enemy);
-
-            _occupiedRows[freeRow] = enemy;
-            OnSpawn?.Invoke(enemy, freeRow);
+                OnEnemyReachedPlayer?.Invoke(enemy);
+                Release(enemy);
+            };
+            ship.OnLeft += Release;
+            return ship;
         }
 
-        private void OnDisable()
+        private void Release(EnemyShip ship)
         {
-            StopSpawning();
+            if (_ships.Remove(ship))
+                _pool.Release(ship);
         }
     }
 }

@@ -8,12 +8,15 @@ namespace TypemUp.TypingMode
     public readonly struct TypingResult
     {
         public char Character { get; }
+        public EnemyTarget Target { get; }
         public bool IsCorrect { get; }
         public int CompletedWordLength { get; }
+        public bool CompletedWord => CompletedWordLength > 0;
 
-        public TypingResult(char character, bool isCorrect, int completedWordLength = 0)
+        public TypingResult(char character, EnemyTarget target, bool isCorrect, int completedWordLength = 0)
         {
             Character = character;
+            Target = target;
             IsCorrect = isCorrect;
             CompletedWordLength = completedWordLength;
         }
@@ -25,7 +28,7 @@ namespace TypemUp.TypingMode
         private EnemyTarget _activeTarget;
         private Keyboard _keyboard;
 
-        public event Action<char> OnType;
+        public event Action<EnemyTarget> OnTargetLocked;
         public event Action<TypingResult> OnTypingResolved;
         public EnemyTarget ActiveTarget => _activeTarget != null && _activeTarget.IsAlive
             ? _activeTarget : null;
@@ -35,6 +38,12 @@ namespace TypemUp.TypingMode
             _targets.RemoveAll(item => item == null || !item.IsAlive);
             if (target != null && target.IsAlive && !_targets.Contains(target))
                 _targets.Add(target);
+        }
+
+        public void ResetTargets()
+        {
+            _targets.Clear();
+            _activeTarget = null;
         }
 
         private void OnEnable()
@@ -61,22 +70,18 @@ namespace TypemUp.TypingMode
                 return false;
 
             character = char.ToUpperInvariant(character);
-            OnType?.Invoke(character);
-            _targets.RemoveAll(target => target == null || !target.IsAlive);
 
             if (ActiveTarget == null)
             {
-                if (_activeTarget != null)
-                    _activeTarget.SetLocked(false);
-
-                _activeTarget = _targets.Find(target => target.MatchesNextLetter(character));
+                _activeTarget = FindClosestTarget(character);
                 if (_activeTarget == null)
                 {
-                    OnTypingResolved?.Invoke(new TypingResult(character, false));
+                    OnTypingResolved?.Invoke(new TypingResult(character, null, false));
                     return false;
                 }
 
                 _activeTarget.SetLocked(true);
+                OnTargetLocked?.Invoke(_activeTarget);
             }
 
             // A wrong letter never switches the active target.
@@ -91,8 +96,29 @@ namespace TypemUp.TypingMode
                 _activeTarget = null;
             }
 
-            OnTypingResolved?.Invoke(new TypingResult(character, matched, completedWordLength));
+            OnTypingResolved?.Invoke(new TypingResult(character, target, matched, completedWordLength));
             return matched;
+        }
+
+        private EnemyTarget FindClosestTarget(char character)
+        {
+            EnemyTarget closest = null;
+            float closestDistance = float.MaxValue;
+
+            foreach (var target in _targets)
+            {
+                if (target == null || !target.MatchesNextLetter(character))
+                    continue;
+
+                float distance = (target.transform.position - transform.position).sqrMagnitude;
+                if (distance >= closestDistance)
+                    continue;
+
+                closest = target;
+                closestDistance = distance;
+            }
+
+            return closest;
         }
     }
 }

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace TypemUp.TypingMode
@@ -7,7 +8,8 @@ namespace TypemUp.TypingMode
     {
         [SerializeField] string[] _words;
 
-        public bool TryGetRandomWord(int minLength, int maxLength, out string word)
+        // Skips words that start with a blocked letter, so one key never matches two ships.
+        public bool TryGetRandomWord(int minLength, int maxLength, ICollection<char> blockedInitials, out string word)
         {
             word = null;
             int matches = 0;
@@ -19,25 +21,29 @@ namespace TypemUp.TypingMode
                 if (string.IsNullOrWhiteSpace(entry))
                     continue;
 
-                var candidate = entry.Trim();
-                if (candidate.Length < minLength || candidate.Length > maxLength)
+                var candidate = entry.Trim().ToUpperInvariant();
+                if (candidate.Length < minLength || candidate.Length > maxLength || !IsOnlyLetters(candidate))
                     continue;
 
-                bool valid = true;
-                foreach (char character in candidate)
-                {
-                    if (char.IsLetter(character))
-                        continue;
+                if (blockedInitials != null && blockedInitials.Contains(candidate[0]))
+                    continue;
 
-                    valid = false;
-                    break;
-                }
-
-                if (valid && Random.Range(0, ++matches) == 0)
+                if (Random.Range(0, ++matches) == 0)
                     word = candidate;
             }
 
             return word != null;
+        }
+
+        private static bool IsOnlyLetters(string text)
+        {
+            foreach (char character in text)
+            {
+                if (!char.IsLetter(character))
+                    return false;
+            }
+
+            return true;
         }
     }
 }

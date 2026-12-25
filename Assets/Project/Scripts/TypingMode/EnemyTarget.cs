@@ -42,12 +42,17 @@ namespace TypemUp.TypingMode
             OnLettersChange?.Invoke(_letters);
 
             if (_letters.Count == 0)
-            {
                 SetLocked(false);
-                Destroy(gameObject);
-            }
 
             return true;
+        }
+
+        // Takes the target out of play without completing the word.
+        public void Clear()
+        {
+            _letters.Clear();
+            SetLocked(false);
+            OnLettersChange?.Invoke(_letters);
         }
 
         public void SetLocked(bool locked)
