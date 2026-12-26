@@ -12,17 +12,20 @@ namespace TypemUp
         [SerializeField] Transform _pivot;
         [SerializeField] Transform _body;
         [SerializeField] SpriteRenderer _flash;
+        [SerializeField] EnemyLabel _label;
 
         [Header("Movement")]
         [SerializeField, Min(0f)] float _reachDistance = 0.75f;
         [SerializeField, Range(0f, 1f)] float _defeatedSpeed = 0.35f;
         [SerializeField, Min(0f)] float _knockback = 0.13f;
         [SerializeField, Min(0f)] float _flashFade = 7f;
+        [SerializeField, Min(0.1f)] float _pushSharpness = 7f;
         [SerializeField] float _exitY = -6.5f;
 
         private Transform _player;
         private Vector2 _direction;
         private float _speed;
+        private float _pushLeft;
         private Phase _phase = Phase.Gone;
 
         public event Action<EnemyShip> OnHit;
@@ -31,6 +34,7 @@ namespace TypemUp
         public event Action<EnemyShip> OnLeft;
 
         public EnemyTarget Target { get; private set; }
+        public EnemyLabel Label => _label;
         public int LaunchId { get; private set; }
 
         private void Awake()
@@ -43,6 +47,7 @@ namespace TypemUp
             LaunchId++;
             _player = player;
             _speed = speed;
+            _pushLeft = 0f;
             _phase = Phase.Attacking;
             transform.position = position;
             _pivot.localScale = Vector3.one * scale;
@@ -62,6 +67,13 @@ namespace TypemUp
             _phase = Phase.Leaving;
             _direction = Vector2.down;
             Target.Clear();
+        }
+
+        // Sends the ship back along its path: a strong start that eases out.
+        public void Push(float distance)
+        {
+            if (_phase == Phase.Attacking)
+                _pushLeft += distance;
         }
 
         public void TakeHit(bool isFinal)
@@ -92,7 +104,9 @@ namespace TypemUp
             {
                 Aim();
                 float speed = Target.IsAlive ? _speed : _speed * _defeatedSpeed;
-                transform.position += (Vector3)(_direction * (speed * Time.deltaTime));
+                float push = _pushLeft * (1f - Mathf.Exp(-_pushSharpness * Time.deltaTime));
+                _pushLeft -= push;
+                transform.position += (Vector3)(_direction * (speed * Time.deltaTime - push));
 
                 if (Target.IsAlive && Vector2.Distance(transform.position, _player.position) <= _reachDistance)
                 {

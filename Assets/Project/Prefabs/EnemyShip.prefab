@@ -370,10 +370,12 @@ MonoBehaviour:
   _pivot: {fileID: 6434160255336401767}
   _body: {fileID: 164594307386682107}
   _flash: {fileID: 6924557790770656581}
+  _label: {fileID: 8206710823607020578}
   _reachDistance: 0.75
   _defeatedSpeed: 0.35
   _knockback: 0.13
   _flashFade: 7
+  _pushSharpness: 7
   _exitY: -6.5
 --- !u!1 &7009405131468988515
 GameObject:
@@ -741,5 +743,4 @@ MonoBehaviour:
   _lockedColor: {r: 1, g: 0.8509804, b: 0.23921569, a: 1}
   _defaultBackground: {r: 0.07058824, g: 0.02745098, b: 0.12156863, a: 0.62}
   _lockedBackground: {r: 0.07058824, g: 0.02745098, b: 0.12156863, a: 0.92}
-  _defaultOrder: 20
-  _lockedOrder: 30
+  _shiftSpeed: 5

@@ -43,6 +43,7 @@ namespace TypemUp.Feedback
         [SerializeField] Vector2 _defeatFreeze = new Vector2(0.035f, 0.08f);
         [SerializeField, Range(0f, 1f)] float _damageShake = 0.85f;
         [SerializeField, Min(0f)] float _damageFreeze = 0.12f;
+        [SerializeField, Min(0f)] float _shockwaveSize = 9f;
 
         [Header("Background squares per second")]
         [SerializeField, Min(0f)] float _quietSquares = 0.7f;
@@ -149,6 +150,7 @@ namespace TypemUp.Feedback
             _shake.Add(_damageShake);
             _time.Freeze(_damageFreeze);
             Explode(ship.transform.position, _enemyColor, 1.2f);
+            Emit(_ring, _playerVisual.position, _playerColor, 1, _shockwaveSize);
             _damageEdge.DOKill();
             _damageEdge.DOFade(0f, 0.7f).From(0.5f).SetEase(Ease.OutQuad).SetLink(gameObject);
             _playerFlash.DOKill();

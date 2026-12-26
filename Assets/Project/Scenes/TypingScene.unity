@@ -456,6 +456,7 @@ GameObject:
   - component: {fileID: 86660543}
   - component: {fileID: 86660545}
   - component: {fileID: 86660546}
+  - component: {fileID: 86660548}
   m_Layer: 0
   m_Name: '@Manager'
   m_TagString: Untagged
@@ -493,6 +494,10 @@ MonoBehaviour:
   _scaleByLength: {x: 0.85, y: 1.35}
   _halfWidth: 3
   _ySpawn: 5.6
+  _positionTries: 16
+  _letterWidth: 0.21
+  _pushDistance: 3
+  _spawnPause: 2
 --- !u!114 &86660543
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -582,6 +587,7 @@ MonoBehaviour:
   _defeatFreeze: {x: 0.035, y: 0.08}
   _damageShake: 0.85
   _damageFreeze: 0.12
+  _shockwaveSize: 9
   _quietSquares: 0.7
   _endSquares: 14
 --- !u!4 &86660547
@@ -599,6 +605,27 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &86660548
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 86660541}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 12dac8cde7a9dd04a80977f769960446, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TypemUp.EnemyLabelLayout
+  _enemySpawner: {fileID: 86660542}
+  _player: {fileID: 1446848959}
+  _gap: 0.06
+  _maxShift: 1.2
+  _passes: 6
+  _frontOrder: 38
+  _layers: 10
+  _opacity: {x: 0.92, y: 0.62}
+  _opaqueWords: 3
 --- !u!1 &97775754
 GameObject:
   m_ObjectHideFlags: 0

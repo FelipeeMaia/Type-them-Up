@@ -36,6 +36,12 @@ namespace TypemUp
         [Header("Spawn area")]
         [SerializeField, Min(0f)] float _halfWidth = 3f;
         [SerializeField] float _ySpawn = 5.6f;
+        [SerializeField, Min(1)] int _positionTries = 16;
+        [SerializeField, Min(0f)] float _letterWidth = 0.21f;
+
+        [Header("Relief after damage")]
+        [SerializeField, Min(0f)] float _pushDistance = 3f;
+        [SerializeField, Min(0f)] float _spawnPause = 2f;
 
         private readonly List<EnemyShip> _ships = new List<EnemyShip>();
         private readonly HashSet<char> _initials = new HashSet<char>();
@@ -43,9 +49,11 @@ namespace TypemUp
         private readonly HashSet<string> _usedWords = new HashSet<string>();
         private ObjectPool<EnemyShip> _pool;
         private Coroutine _waveRoutine;
-        private float _lastX;
+        private float _pauseEnd;
 
         public int Wave { get; private set; }
+        public IReadOnlyList<EnemyShip> Ships => _ships;
+        public float SpawnY => _ySpawn + SpawnOffset;
         // Scales ship speed and spawn rate together, so the screen stays equally full.
         public float Pace { get; set; } = 1f;
         public float SpawnOffset { get; set; }
@@ -70,6 +78,7 @@ namespace TypemUp
                 Release(_ships[i]);
 
             Wave = 0;
+            _pauseEnd = 0f;
             _waveRoutine = StartCoroutine(WaveRoutine());
         }
 
@@ -100,8 +109,13 @@ namespace TypemUp
                     Spawn(difficulty);
 
                     // An empty screen brings the next ship earlier, so fast typists never wait.
-                    for (float time = 0f; time < interval && _ships.Count > 0; time += Time.deltaTime)
+                    float time = 0f;
+                    while (Time.time < _pauseEnd || (time < interval && _ships.Count > 0))
+                    {
+                        if (Time.time >= _pauseEnd)
+                            time += Time.deltaTime;
                         yield return null;
+                    }
                 }
 
                 while (_ships.Count > 0)
@@ -135,7 +149,7 @@ namespace TypemUp
 
             var ship = _pool.Get();
             _ships.Add(ship);
-            ship.Launch(word, _player, new Vector2(PickX(), _ySpawn + SpawnOffset), speed, scale);
+            ship.Launch(word, _player, new Vector2(PickX(word), SpawnY), speed, scale);
             OnSpawn?.Invoke(ship);
         }
 
@@ -181,17 +195,45 @@ namespace TypemUp
             return true;
         }
 
-        // Keeps consecutive ships apart so their words do not overlap.
-        private float PickX()
+        // Tries random places and keeps the one where the new word has the most room.
+        private float PickX(string word)
         {
-            float x = Random.Range(-_halfWidth, _halfWidth);
-            if (Mathf.Abs(x - _lastX) < _halfWidth * 0.6f)
-                x = Mathf.Repeat(x + _halfWidth * 2f, _halfWidth * 2f) - _halfWidth;
+            const float enoughRoom = 0.5f;
+            float halfWord = word.Length * _letterWidth * 0.5f;
+            float bestX = 0f;
+            float bestRoom = float.MinValue;
 
-            _lastX = x;
-            return x;
+            for (int i = 0; i < _positionTries && bestRoom < enoughRoom; i++)
+            {
+                float x = Random.Range(-_halfWidth, _halfWidth);
+                float room = enoughRoom;
+                foreach (var ship in _ships)
+                {
+                    var other = ship.Label;
+                    var distance = other.Anchor - new Vector2(x, SpawnY);
+                    float side = Mathf.Abs(distance.x) - halfWord - other.HalfSize.x;
+                    float below = -distance.y - other.HalfSize.y * 4f;
+                    room = Mathf.Min(room, Mathf.Max(side, below));
+                }
+
+                if (room <= bestRoom)
+                    continue;
+
+                bestX = x;
+                bestRoom = room;
+            }
+
+            return bestX;
         }
 
+        // A hit pushes everyone back by the same distance, so the ships keep their spacing.
+        private void GiveRelief()
+        {
+            foreach (var ship in _ships)
+                ship.Push(_pushDistance);
+
+            _pauseEnd = Time.time + _spawnPause;
+        }
         private EnemyShip CreateShip()
         {
             var ship = Instantiate(_enemyPrefab, _enemyContainer);
@@ -205,6 +247,7 @@ namespace TypemUp
             {
                 OnEnemyReachedPlayer?.Invoke(enemy);
                 Release(enemy);
+                GiveRelief();
             };
             ship.OnLeft += Release;
             return ship;
