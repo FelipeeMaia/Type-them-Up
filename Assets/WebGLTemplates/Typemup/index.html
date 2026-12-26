@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>{{{ PRODUCT_NAME }}}</title>
   <style>
-    html, body { margin: 0; height: 100%; background: #180a2e; overflow: hidden; }
-    #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
+    html, body { margin: 0; height: 100%; background: #180a2e; overflow: hidden; overscroll-behavior: none; }
+    #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
     #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; background: #180a2e; color: #e5d3ff; font: 16px/1.5 system-ui, sans-serif; transition: opacity .5s; }
     #loading.done { opacity: 0; pointer-events: none; }
     #name { color: #12e4ff; font-weight: 800; font-size: clamp(40px, 12vw, 88px); line-height: 1; }
@@ -32,12 +32,15 @@
     const loading = document.getElementById("loading");
     const message = document.getElementById("message");
     canvas.addEventListener("pointerdown", () => canvas.focus());
+    canvas.addEventListener("contextmenu", event => event.preventDefault());
 
     createUnityInstance(canvas, {
       dataUrl: "Build/{{{ DATA_FILENAME }}}",
       frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
       codeUrl: "Build/{{{ CODE_FILENAME }}}",
       streamingAssetsUrl: "StreamingAssets",
+      // Phones report up to 3 or 4, which costs far more than it shows.
+      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
       companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
       productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
       productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},

@@ -1,4 +1,7 @@
 using UnityEngine;
+#if UNITY_WEBGL && !UNITY_EDITOR
+using System.Runtime.InteropServices;
+#endif
 
 namespace TypemUp.UI
 {
@@ -10,6 +13,9 @@ namespace TypemUp.UI
         private static AndroidJavaObject _activity;
         private static AndroidJavaObject _view;
         private static AndroidJavaRunnable _tap;
+#elif UNITY_WEBGL && !UNITY_EDITOR
+        [DllImport("__Internal")]
+        private static extern void TypemUpVibrate(int milliseconds);
 #endif
 
         // Uses the system keyboard tap, which needs no permission and follows the phone settings.
@@ -28,6 +34,8 @@ namespace TypemUp.UI
             }
 
             _activity.Call("runOnUiThread", _tap);
+#elif UNITY_WEBGL && !UNITY_EDITOR
+            TypemUpVibrate(12);
 #endif
         }
     }
