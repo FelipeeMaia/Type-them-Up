@@ -57,6 +57,7 @@ namespace TypemUp.Feedback
         {
             _gameManager.OnStateChanged += HandleState;
             _enemySpawner.OnWaveStarted += HandleWave;
+            _enemySpawner.OnWaveResumed += HandleWave;
             _enemySpawner.OnEnemyHit += HandleEnemyHit;
             _enemySpawner.OnEnemyDestroyed += HandleEnemyDestroyed;
             _playerTyping.OnTargetLocked += HandleLock;
@@ -71,6 +72,7 @@ namespace TypemUp.Feedback
         {
             _gameManager.OnStateChanged -= HandleState;
             _enemySpawner.OnWaveStarted -= HandleWave;
+            _enemySpawner.OnWaveResumed -= HandleWave;
             _enemySpawner.OnEnemyHit -= HandleEnemyHit;
             _enemySpawner.OnEnemyDestroyed -= HandleEnemyDestroyed;
             _playerTyping.OnTargetLocked -= HandleLock;

@@ -14,11 +14,14 @@ namespace TypemUp
         [SerializeField] ScoreManager _scoreManager;
         [SerializeField] TimeController _time;
         [SerializeField, Min(0f)] float _gameOverInputDelay = 1.4f;
+        [SerializeField, Min(1)] int _continueLives = 1;
 
         private float _stateTime;
 
         public GameState State { get; private set; }
         public bool IsNewRecord { get; private set; }
+        public bool HasContinued { get; private set; }
+        public bool CanContinue => State == GameState.GameOver && !HasContinued;
 
         public event Action<GameState> OnStateChanged;
 
@@ -85,11 +88,25 @@ namespace TypemUp
         public void StartGame()
         {
             IsNewRecord = false;
+            HasContinued = false;
             _playerTyping.ResetTargets();
             _scoreManager.ResetScore();
             _playerHealth.ResetLives();
             SetState(GameState.Playing);
             _enemySpawner.StartWaves();
+        }
+
+        // Goes on from the wave where the run ended, with the same score. Only once per run.
+        public void ContinueGame()
+        {
+            if (!CanContinue)
+                return;
+
+            HasContinued = true;
+            _playerTyping.ResetTargets();
+            _playerHealth.Revive(_continueLives);
+            SetState(GameState.Playing);
+            _enemySpawner.ResumeWaves();
         }
 
         public void OpenShop()
@@ -119,7 +136,8 @@ namespace TypemUp
 
         private void EndGame()
         {
-            IsNewRecord = _scoreManager.TrySaveBestScore();
+            // A continued run may already have beaten the record in its first part.
+            IsNewRecord |= _scoreManager.TrySaveBestScore();
             _enemySpawner.StopWaves();
             _playerTyping.ResetTargets();
             SetState(GameState.GameOver);

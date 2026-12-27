@@ -27,7 +27,12 @@ namespace TypemUp
 
         public void ResetLives()
         {
-            Lives = _maxLives;
+            Revive(_maxLives);
+        }
+
+        public void Revive(int lives)
+        {
+            Lives = Mathf.Min(lives, _maxLives);
             OnLivesChanged?.Invoke(Lives);
         }
 

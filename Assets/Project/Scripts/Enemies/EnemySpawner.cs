@@ -50,6 +50,7 @@ namespace TypemUp
         private ObjectPool<EnemyShip> _pool;
         private Coroutine _waveRoutine;
         private float _pauseEnd;
+        private int _spawned;
 
         public int Wave { get; private set; }
         public IReadOnlyList<EnemyShip> Ships => _ships;
@@ -60,6 +61,7 @@ namespace TypemUp
         public bool AvoidNeighborInitials { get; set; }
 
         public event Action<int> OnWaveStarted;
+        public event Action<int> OnWaveResumed;
         public event Action<EnemyShip> OnSpawn;
         public event Action<EnemyShip> OnEnemyHit;
         public event Action<EnemyShip> OnEnemyDestroyed;
@@ -73,13 +75,24 @@ namespace TypemUp
 
         public void StartWaves()
         {
+            Wave = 0;
+            Restart(false);
+        }
+
+        // Brings the ships that were still to come in the current wave.
+        public void ResumeWaves()
+        {
+            Restart(_spawned < GetWaveSize(Wave));
+        }
+
+        private void Restart(bool resuming)
+        {
             StopWaves();
             for (int i = _ships.Count - 1; i >= 0; i--)
                 Release(_ships[i]);
 
-            Wave = 0;
             _pauseEnd = 0f;
-            _waveRoutine = StartCoroutine(WaveRoutine());
+            _waveRoutine = StartCoroutine(WaveRoutine(resuming));
         }
 
         public void StopWaves()
@@ -92,20 +105,36 @@ namespace TypemUp
                 ship.Leave();
         }
 
-        private IEnumerator WaveRoutine()
+        private int GetWaveSize(int wave)
+        {
+            return Mathf.Min(_firstWaveSize + _extraPerWave * (wave - 1), _maxWaveSize);
+        }
+
+        private IEnumerator WaveRoutine(bool resuming)
         {
             while (true)
             {
-                Wave++;
-                OnWaveStarted?.Invoke(Wave);
+                if (resuming)
+                {
+                    resuming = false;
+                    OnWaveResumed?.Invoke(Wave);
+                }
+                else
+                {
+                    Wave++;
+                    _spawned = 0;
+                    OnWaveStarted?.Invoke(Wave);
+                }
+
                 yield return new WaitForSeconds(_introTime);
 
                 float difficulty = Mathf.Clamp01((Wave - 1f) / (_hardestWave - 1f));
-                int size = Mathf.Min(_firstWaveSize + _extraPerWave * (Wave - 1), _maxWaveSize);
+                int size = GetWaveSize(Wave);
                 float interval = Mathf.Lerp(_spawnInterval.x, _spawnInterval.y, difficulty) / Pace;
 
-                for (int i = 0; i < size; i++)
+                while (_spawned < size)
                 {
+                    _spawned++;
                     Spawn(difficulty);
 
                     // An empty screen brings the next ship earlier, so fast typists never wait.

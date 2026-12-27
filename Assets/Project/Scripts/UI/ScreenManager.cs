@@ -1,3 +1,4 @@
+using TypemUp.Ads;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -6,6 +7,7 @@ namespace TypemUp.UI
     public class ScreenManager : MonoBehaviour
     {
         [SerializeField] GameManager _gameManager;
+        [SerializeField] AdBreaks _adBreaks;
 
         [Header("Screens")]
         [SerializeField] UIScreen _menu;
@@ -29,9 +31,9 @@ namespace TypemUp.UI
             _playButton.onClick.AddListener(_gameManager.StartGame);
             _pauseButton.onClick.AddListener(_gameManager.Pause);
             _resumeButton.onClick.AddListener(_gameManager.Resume);
-            _retryButton.onClick.AddListener(_gameManager.StartGame);
+            _retryButton.onClick.AddListener(Retry);
             foreach (var button in _menuButtons)
-                button.onClick.AddListener(_gameManager.ReturnToMenu);
+                button.onClick.AddListener(ReturnToMenu);
             foreach (var button in _shopButtons)
                 button.onClick.AddListener(_gameManager.OpenShop);
         }
@@ -42,11 +44,21 @@ namespace TypemUp.UI
             _playButton.onClick.RemoveListener(_gameManager.StartGame);
             _pauseButton.onClick.RemoveListener(_gameManager.Pause);
             _resumeButton.onClick.RemoveListener(_gameManager.Resume);
-            _retryButton.onClick.RemoveListener(_gameManager.StartGame);
+            _retryButton.onClick.RemoveListener(Retry);
             foreach (var button in _menuButtons)
-                button.onClick.RemoveListener(_gameManager.ReturnToMenu);
+                button.onClick.RemoveListener(ReturnToMenu);
             foreach (var button in _shopButtons)
                 button.onClick.RemoveListener(_gameManager.OpenShop);
+        }
+
+        private void Retry()
+        {
+            _adBreaks.Leave(_gameManager.StartGame);
+        }
+
+        private void ReturnToMenu()
+        {
+            _adBreaks.Leave(_gameManager.ReturnToMenu);
         }
 
         private void ShowState(GameState state)

@@ -39,6 +39,7 @@ namespace TypemUp.UI
             _scoreManager.OnMultiplierUp += PunchMultiplier;
             _playerHealth.OnLivesChanged += UpdateLives;
             _enemySpawner.OnWaveStarted += ShowWave;
+            _enemySpawner.OnWaveResumed += ShowWave;
             _skins.OnEquipped += UpdateLifeIcons;
             _banner.alpha = 0f;
         }
@@ -50,6 +51,7 @@ namespace TypemUp.UI
             _scoreManager.OnMultiplierUp -= PunchMultiplier;
             _playerHealth.OnLivesChanged -= UpdateLives;
             _enemySpawner.OnWaveStarted -= ShowWave;
+            _enemySpawner.OnWaveResumed -= ShowWave;
             _skins.OnEquipped -= UpdateLifeIcons;
         }
 
