@@ -12,6 +12,7 @@ namespace TypemUp.Feedback
         [SerializeField] EnemySpawner _enemySpawner;
         [SerializeField] PlayerTyping _playerTyping;
         [SerializeField] PlayerShooter _playerShooter;
+        [SerializeField] ShipAppearance _playerAppearance;
         [SerializeField] PlayerHealth _playerHealth;
         [SerializeField] ScoreManager _scoreManager;
 
@@ -30,10 +31,10 @@ namespace TypemUp.Feedback
         [SerializeField] ParticleSystem _ring;
         [SerializeField] ParticleSystem _glow;
         [SerializeField] ParticleSystem _squares;
+        [SerializeField] ParticleSystemRenderer _debris;
 
         [Header("Colors")]
         [SerializeField] Color _enemyColor = Color.red;
-        [SerializeField] Color _playerColor = Color.cyan;
         [SerializeField] Color _comboColor = Color.yellow;
 
         [Header("Strength")]
@@ -44,10 +45,13 @@ namespace TypemUp.Feedback
         [SerializeField, Range(0f, 1f)] float _damageShake = 0.85f;
         [SerializeField, Min(0f)] float _damageFreeze = 0.12f;
         [SerializeField, Min(0f)] float _shockwaveSize = 9f;
+        [SerializeField, Min(0)] int _debrisCount = 16;
 
         [Header("Background squares per second")]
         [SerializeField, Min(0f)] float _quietSquares = 0.7f;
         [SerializeField, Min(0f)] float _endSquares = 14f;
+
+        private Color PlayerColor => _playerAppearance.Skin.Color;
 
         private void OnEnable()
         {
@@ -91,6 +95,13 @@ namespace TypemUp.Feedback
             }
 
             _audio.SetMusicPitch(1f, 0.3f);
+            if (state == GameState.Shop)
+            {
+                // The shop shows its own ship, and this one would leak through the backdrop.
+                _playerVisual.gameObject.SetActive(false);
+                return;
+            }
+
             if (!_playerVisual.gameObject.activeSelf)
             {
                 _playerVisual.gameObject.SetActive(true);
@@ -126,7 +137,7 @@ namespace TypemUp.Feedback
             // Pitch climbs with the combo, so a clean streak can be heard.
             _audio.Play(Sfx.Shot, 1f + Mathf.Min(_scoreManager.Combo, 80) * 0.004f);
             _shake.Add(_shotShake);
-            Emit(_glow, position, _playerColor, 1, 0.7f);
+            Emit(_glow, position, PlayerColor, 1, 0.7f);
         }
 
         private void HandleEnemyHit(EnemyShip ship)
@@ -150,7 +161,7 @@ namespace TypemUp.Feedback
             _shake.Add(_damageShake);
             _time.Freeze(_damageFreeze);
             Explode(ship.transform.position, _enemyColor, 1.2f);
-            Emit(_ring, _playerVisual.position, _playerColor, 1, _shockwaveSize);
+            Emit(_ring, _playerVisual.position, PlayerColor, 1, _shockwaveSize);
             _damageEdge.DOKill();
             _damageEdge.DOFade(0f, 0.7f).From(0.5f).SetEase(Ease.OutQuad).SetLink(gameObject);
             _playerFlash.DOKill();
@@ -161,10 +172,21 @@ namespace TypemUp.Feedback
         {
             _playerVisual.DOKill(true);
             _playerVisual.gameObject.SetActive(false);
-            Explode(_playerVisual.position, _playerColor, 2.2f);
+            Explode(_playerVisual.position, PlayerColor, 2.2f);
+            ThrowDebris(_playerVisual.position);
             _time.Freeze(_damageFreeze * 2f);
             _audio.Play(Sfx.Explosion, 0.6f);
             _audio.Play(Sfx.GameOver);
+        }
+
+        private void ThrowDebris(Vector3 position)
+        {
+            var piece = _playerAppearance.Skin.Debris;
+            if (piece == null)
+                return;
+
+            _debris.material.mainTexture = piece.texture;
+            Emit(_debris.GetComponent<ParticleSystem>(), position, Color.white, _debrisCount);
         }
 
         private void HandleMultiplier(int multiplier)

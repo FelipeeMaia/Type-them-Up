@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: af1da0be78c4bcb418131813ded7b2eb, type: 3}
+  m_Name: Pixel
+  m_EditorClassIdentifier: Assembly-CSharp::TypemUp.ShipSkin
+  _id: pixel
+  _displayName: PIXEL
+  _price: 250
+  _ship: {fileID: 21300000, guid: 2af01a731b798394d97417b933642af2, type: 3}
+  _flash: {fileID: 21300000, guid: 3327f5c5b64972846ac71c9b48c4ab6d, type: 3}
+  _color: {r: 0.3019608, g: 0.9411765, b: 0.46666667, a: 1}
+  _shot: {fileID: 21300000, guid: 13bcb9165506a674c8ad6f840cbb4a06, type: 3}
+  _shotTint: {r: 1, g: 1, b: 1, a: 1}
+  _shotGlow: {r: 0.3019608, g: 0.9411765, b: 0.46666667, a: 1}
+  _shotScale: {x: 1, y: 1}
+  _debris: {fileID: 21300000, guid: 13bcb9165506a674c8ad6f840cbb4a06, type: 3}

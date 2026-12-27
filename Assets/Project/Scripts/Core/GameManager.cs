@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 
 namespace TypemUp
 {
-    public enum GameState { Menu, Playing, Paused, GameOver }
+    public enum GameState { Menu, Shop, Playing, Paused, GameOver }
 
     public class GameManager : MonoBehaviour
     {
@@ -55,6 +55,9 @@ namespace TypemUp
                 case GameState.Menu when confirm:
                     StartGame();
                     break;
+                case GameState.Shop when back || escape:
+                    ReturnToMenu();
+                    break;
                 case GameState.Playing when confirm || escape:
                     Pause();
                     break;
@@ -87,6 +90,12 @@ namespace TypemUp
             _playerHealth.ResetLives();
             SetState(GameState.Playing);
             _enemySpawner.StartWaves();
+        }
+
+        public void OpenShop()
+        {
+            if (State == GameState.Menu || State == GameState.GameOver)
+                SetState(GameState.Shop);
         }
 
         public void Pause()

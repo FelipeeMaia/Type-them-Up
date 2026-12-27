@@ -10,6 +10,7 @@ namespace TypemUp.UI
         [SerializeField] GameManager _gameManager;
         [SerializeField] ScoreManager _scoreManager;
         [SerializeField] EnemySpawner _enemySpawner;
+        [SerializeField] Wallet _wallet;
         [SerializeField] AudioManager _audio;
 
         [Header("Texts")]
@@ -19,6 +20,7 @@ namespace TypemUp.UI
         [SerializeField] TMP_Text _wordsText;
         [SerializeField] TMP_Text _accuracyText;
         [SerializeField] TMP_Text _speedText;
+        [SerializeField] TMP_Text _coinsText;
         [SerializeField] RectTransform _recordBadge;
 
         [Header("Timing")]
@@ -49,12 +51,15 @@ namespace TypemUp.UI
             _bestText.enabled = !_gameManager.IsNewRecord;
             _recordBadge.localScale = Vector3.zero;
             _scoreText.SetText("0");
+            _coinsText.SetText("+0");
 
             int shown = 0;
+            int shownCoins = 0;
             var sequence = DOTween.Sequence().SetUpdate(true).SetTarget(this).SetLink(gameObject)
                 .AppendInterval(_countDelay)
                 .Append(DOTween.To(() => shown, value => _scoreText.SetText("{0}", shown = value), _scoreManager.Score, _countTime).SetEase(Ease.OutCubic))
-                .Append(_scoreText.transform.DOPunchScale(Vector3.one * 0.25f, 0.3f, 6));
+                .Append(_scoreText.transform.DOPunchScale(Vector3.one * 0.25f, 0.3f, 6))
+                .Append(DOTween.To(() => shownCoins, value => _coinsText.SetText("+{0}", shownCoins = value), _wallet.RunCoins, _countTime * 0.5f).SetEase(Ease.OutCubic));
 
             if (_gameManager.IsNewRecord)
             {

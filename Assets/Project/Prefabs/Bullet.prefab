@@ -141,6 +141,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TypemUp.TypingMode.Bullet
   _speed: 30
   _trail: {fileID: 2117373472813052413}
+  _bolt: {fileID: 7570900585995397624}
+  _glow: {fileID: 1018577351266897534}
 --- !u!96 &2117373472813052413
 TrailRenderer:
   serializedVersion: 4

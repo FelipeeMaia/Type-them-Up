@@ -10,6 +10,7 @@ namespace TypemUp.UI
         [SerializeField] ScoreManager _scoreManager;
         [SerializeField] PlayerHealth _playerHealth;
         [SerializeField] EnemySpawner _enemySpawner;
+        [SerializeField] SkinCollection _skins;
 
         [Header("Score")]
         [SerializeField] TMP_Text _scoreText;
@@ -38,6 +39,7 @@ namespace TypemUp.UI
             _scoreManager.OnMultiplierUp += PunchMultiplier;
             _playerHealth.OnLivesChanged += UpdateLives;
             _enemySpawner.OnWaveStarted += ShowWave;
+            _skins.OnEquipped += UpdateLifeIcons;
             _banner.alpha = 0f;
         }
 
@@ -48,6 +50,12 @@ namespace TypemUp.UI
             _scoreManager.OnMultiplierUp -= PunchMultiplier;
             _playerHealth.OnLivesChanged -= UpdateLives;
             _enemySpawner.OnWaveStarted -= ShowWave;
+            _skins.OnEquipped -= UpdateLifeIcons;
+        }
+
+        private void Start()
+        {
+            UpdateLifeIcons(_skins.Equipped);
         }
 
         private void UpdateScore(int score)
@@ -89,6 +97,12 @@ namespace TypemUp.UI
                 _lives[i].transform.DOKill(true);
                 _lives[i].transform.DOPunchScale(Vector3.one * 0.9f, 0.4f, 5).SetLink(gameObject);
             }
+        }
+
+        private void UpdateLifeIcons(ShipSkin skin)
+        {
+            foreach (var life in _lives)
+                life.sprite = skin.Ship;
         }
 
         private void ShowWave(int wave)

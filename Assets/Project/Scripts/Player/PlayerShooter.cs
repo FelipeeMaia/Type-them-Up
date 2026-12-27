@@ -23,6 +23,8 @@ namespace TypemUp
         private ObjectPool<Bullet> _pool;
         private Vector3 _aim = Vector3.up;
 
+        public ShipSkin Skin { get; set; }
+
         public event Action<Vector3, Vector3> OnShoot;
 
         private void Awake()
@@ -63,6 +65,7 @@ namespace TypemUp
             _body.up = _aim;
 
             var bullet = _pool.Get();
+            bullet.Dress(Skin);
             bullet.Fire(_muzzle.position, ship, result.CompletedWord, _pool.Release);
 
             _recoil.DOKill(true);

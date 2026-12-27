@@ -8,7 +8,9 @@ namespace TypemUp.UI
     {
         [SerializeField] GameManager _gameManager;
         [SerializeField] ScoreManager _scoreManager;
+        [SerializeField] Wallet _wallet;
         [SerializeField] TMP_Text _bestText;
+        [SerializeField] TMP_Text _coinsText;
         [SerializeField] RectTransform _title;
 
         private void OnEnable()
@@ -31,6 +33,7 @@ namespace TypemUp.UI
 
             _bestText.enabled = _scoreManager.BestScore > 0;
             _bestText.SetText("BEST {0}", _scoreManager.BestScore);
+            _coinsText.SetText("{0}", _wallet.Coins);
         }
     }
 }
