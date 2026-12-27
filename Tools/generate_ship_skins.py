@@ -70,6 +70,14 @@ def falcon():
     s.both([(.5, .04), (.40, .44), (.40, .88), (.5, .94)], "#8FBCFF", "#3E78F2")
     return s.poly([(.5, .24), (.575, .56), (.5, .50), (.425, .56)], "#0B1026").poly([(.5, .29), (.5, .48), (.449, .52)], "#1D3A6B")
 
+def manta():
+    # Pink instead of purple, so it stands out from the background.
+    s = Shape()
+    wing = [(.5, .04)] + bezier((.5, .04), (.40, .30), (.16, .34), (.02, .70)) + bezier((.02, .70), (.16, .60), (.30, .62), (.40, .74)) + [(.5, .72)]
+    edge = bezier((.02, .70), (.16, .60), (.30, .62), (.40, .74)) + [(.5, .72), (.5, .66)] + bezier((.40, .68), (.30, .56), (.16, .56), (.02, .70))
+    s.poly([(.46, .68), (.54, .68), (.5, .98)], "#D13C97").both(wing, "#FFB0E1", "#F768BD").both(edge, "#C93690", "#962368")
+    return s.both([(.42, .33), (.35, .42), (.42, .45)], "#3A0B2B", "#3A0B2B")
+
 def crystal():
     s = Shape()
     s.poly([(.17, .46), (.06, .70), (.17, .95)], "#D9F6FF").poly([(.17, .46), (.27, .68), (.17, .95)], "#F0B8FF")
@@ -90,11 +98,12 @@ def ink_shot():
     return Shape().poly(drop, "#7C6BFF").dot(.41, .68, .07, "#E3DEFF")
 def pixel_shot(): return Shape().poly([(.36, .08), (.64, .08), (.64, .92), (.36, .92)], "#D8FFE0")
 def falcon_shot(): return Shape().round(.22, .12, .36, .88, .07, "#E3EDFF").round(.64, .12, .78, .88, .07, "#E3EDFF")
+def manta_shot(): return Shape().poly(bezier((.08, .74), (.24, .12), (.76, .12), (.92, .74)) + bezier((.92, .74), (.70, .44), (.30, .44), (.08, .74)), "#FFE3F5")
 def crystal_shot(): return Shape().poly([(.5, .04), (.3, .5), (.5, .96)], "#FFFFFF").poly([(.5, .04), (.7, .5), (.5, .96)], "#E3B5FF")
 def phantom_shot(): return Shape().round(.44, .02, .56, .98, .06, "#F6FFC0")
 
 SKINS = {"PaperPlane": (paper_plane, paper_shot), "FountainPen": (fountain_pen, ink_shot), "Pixel": (pixel, pixel_shot),
-         "Falcon": (falcon, falcon_shot), "Crystal": (crystal, crystal_shot), "Phantom": (phantom, phantom_shot)}
+         "Falcon": (falcon, falcon_shot), "Manta": (manta, manta_shot), "Crystal": (crystal, crystal_shot), "Phantom": (phantom, phantom_shot)}
 
 for name, (ship, shot) in SKINS.items():
     alpha = ship().save(f"{name}Ship", SHIP).getchannel("A")

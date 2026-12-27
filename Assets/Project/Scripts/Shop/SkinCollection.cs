@@ -7,6 +7,8 @@ namespace TypemUp
     // Knows which skins exist, which ones the player owns and which one is in use.
     public class SkinCollection : MonoBehaviour
     {
+        public const string UnlockAllKey = "TypemUp.UnlockAllSkins";
+
         private const string OwnedKey = "TypemUp.Skin.Owned.";
         private const string EquippedKey = "TypemUp.Skin.Equipped";
 
@@ -28,6 +30,10 @@ namespace TypemUp
 
         public bool IsOwned(ShipSkin skin)
         {
+#if UNITY_EDITOR
+            if (UnityEditor.EditorPrefs.GetBool(UnlockAllKey, false))
+                return true;
+#endif
             return skin.Price == 0 || PlayerPrefs.GetInt(OwnedKey + skin.Id, 0) == 1;
         }
 
