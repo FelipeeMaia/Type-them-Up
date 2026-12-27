@@ -2,7 +2,7 @@
 
 An arcade typing shooter made in Unity. Every enemy ship carries a word: type it to shoot the ship down before it reaches you.
 
-**[Play it in the browser on itch.io](https://brisantino.itch.io/typingshooter)**
+**[Play it in the browser on itch.io](https://oneboltshort.itch.io/typingshooter)**
 
 ![Shooting down a ship by typing its word](docs/gameplay.png)
 
