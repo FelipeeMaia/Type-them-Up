@@ -19,7 +19,7 @@ namespace TypemUp.EditorTools
                 return;
             }
 
-            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.brisantino.typemup");
+            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.oneboltshort.typemup");
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
