@@ -6752,9 +6752,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 87aafb3c723cdfe41bc037c18deb23a2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TypemUp.Ads.AdService
-  _appKey: 
-  _rewardedId: 
-  _interstitialId: 
+  _appKey: 2b0b3e2fd
+  _rewardedId: 1m1bgvy25acorz8o
+  _interstitialId: ee2uoh7d6qs5gh7t
   _retryDelay: 30
 --- !u!4 &369293885
 Transform:
