@@ -4,6 +4,8 @@ An arcade typing shooter made in Unity. Every enemy ship carries a word: type it
 
 **[Play it in the browser on itch.io](https://oneboltshort.itch.io/typingshooter)**
 
+**[Read the Game Design Document](https://oneboltshort.notion.site/Type-m-up-4454dca28fbc81fbb519d173892fdb41)**: rules, difficulty curve and the reasons behind each design decision.
+
 ![Shooting down a ship by typing its word](docs/gameplay.png)
 
 ## How to play
